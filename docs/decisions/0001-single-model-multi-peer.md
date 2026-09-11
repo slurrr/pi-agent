@@ -1,7 +1,7 @@
 # 0001: Single-Model, Multi-Peer Agent Architecture (pi-mono based)
 
 ## Status
-Pending
+Approved
 
 Allowed values: `Pending`, `Approved`, `Superseded`
 
@@ -16,6 +16,11 @@ Constraints and preferences:
 - Specialist peers directly call tools; tool safety is enforced by config, not by ad-hoc logic in the orchestrator.
 - v1 can be sequential; parallel tool calls are a future goal.
 - We want to leverage pi-mono packages as much as possible, and keep our layer thin and composable.
+- vLLM is treated as OpenAI Chat Completions compatible for v1 tool-calling (`/v1/chat/completions`).
+- Telegram policy for v1 is single-user (explicit allowlist), to keep the gateway simple and safe.
+- Config lives in the agent-tree root and defines global defaults + nested agents (tools, skills, sampling, overrides).
+- Prompts are not defined in config. Each peer has a folder of `.md` prompt parts assembled by a system builder module.
+- `.pi/SYSTEM.md` is the primary shared prompt building block used by all agents (Coordinator + peers).
 
 ## Decision
 Adopt a **single-model, multi-peer** architecture built on pi-mono components:
@@ -34,7 +39,7 @@ Adopt a **single-model, multi-peer** architecture built on pi-mono components:
      - agent tree (Coordinator + peers)
      - per-agent tool allowlists / permissions
      - per-agent sampling parameters
-     - optional skills / prompt composition inputs
+     - optional skills
    - The orchestrator routes tool calls but does not “hand-roll” allowlist enforcement; the tool layer consults config.
 
 4. **Telegram Gateway (v1)**
@@ -59,3 +64,4 @@ Tradeoffs / Costs:
 Follow-ups:
 - Write the v1 spec and plan (tools, prompt composition, Telegram IO, logging).
 - Decide what to reuse from pi-mono (AgentSession, TUI, tools, skills) and what thin glue we need to add.
+- Decide peer persistence and memory approach (stateless vs per-peer sessions vs hybrid memory files).
